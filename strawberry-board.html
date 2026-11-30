@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Handsome Guy — Strawberry Board</title>
+<style>
+  :root {
+    --paper: #f4f0e6;
+    --paper-2: #fffdf8;
+    --ink: #1a1714;
+    --ink-2: #5e584e;
+    --muted: #8a8478;
+    --line: #e3ddd0;
+    --green: #10261c;
+    --green-2: #1b3b2c;
+    --blue: #2a78d6;
+    --gold: #e2a11a;
+    --gold-2: #ffd56a;
+    --coral: #e25b32;
+    --teal: #1baf7a;
+    --cream: #f7f2e7;
+    --shadow: 0 18px 40px rgba(28, 24, 18, 0.12);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(1200px 500px at 10% -10%, #fff 0%, transparent 55%),
+      var(--paper);
+    color: var(--ink);
+    font-family: "Segoe UI", Candara, sans-serif;
+  }
+  button, input { font-family: inherit; }
+  .app {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 18px 18px 28px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.82fr);
+    gap: 14px;
+  }
+  header, .formula, .callouts { grid-column: 1 / -1; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; padding: 4px 2px 2px; }
+  .brand { display: flex; flex-direction: column; gap: 2px; }
+  .eyebrow {
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-size: 11px;
+    color: var(--ink-2);
+    font-weight: 650;
+  }
+  h1 {
+    margin: 0;
+    font-family: Georgia, "Palatino Linotype", serif;
+    font-weight: 700;
+    font-size: 34px;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+  }
+  h1 span { color: var(--gold); }
+  .tag {
+    margin: 6px 0 0;
+    color: var(--ink-2);
+    font-size: 13.5px;
+  }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .pill {
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+  .pill b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  .board-wrap, .controls, .spark-card, .tip-card, .formula, .call {
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+  }
+  .board-wrap { display: flex; flex-direction: column; min-height: 640px; overflow: hidden; }
+  .board-stage { position: relative; flex: 1; min-height: 520px; background: var(--green); }
+  #board { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .stamp {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    transform: translate(-50%, -50%) rotate(-8deg);
+    border: 4px solid currentColor;
+    border-radius: 14px;
+    padding: 8px 16px 10px;
+    font-family: Georgia, serif;
+    font-size: 28px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: rgba(16, 38, 28, 0.55);
+    pointer-events: none;
+    text-align: center;
+    line-height: 1.05;
+  }
+  .stamp small { display: block; font-family: "Segoe UI", sans-serif; font-size: 12px; letter-spacing: 0.14em; margin-top: 4px; }
+  .stamp.blue { color: #9ec4ff; }
+  .stamp.white { color: var(--gold-2); }
+  .phasebar {
+    display: grid;
+    grid-template-columns: auto auto 1fr auto;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 12px;
+    background: #0c1c15;
+    color: #d9e2da;
+    font-size: 12.5px;
+  }
+  .phase {
+    border-radius: 999px;
+    padding: 5px 10px;
+    border: 1px solid transparent;
+    color: #8ea396;
+  }
+  .phase.on { color: #10261c; background: var(--gold-2); border-color: var(--gold-2); font-weight: 700; }
+  #status { color: #f4efe4; }
+  #cycleLabel { color: #8ea396; font-variant-numeric: tabular-nums; }
+
+  .controls { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .presets { display: grid; gap: 8px; }
+  .preset {
+    text-align: left;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: #faf7f1;
+    padding: 8px 10px 9px;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .preset b { display: block; font-size: 13.5px; }
+  .preset span { display: block; color: var(--ink-2); font-size: 12px; margin-top: 2px; }
+  .preset.on { border-color: var(--ink); background: #fff; box-shadow: inset 3px 0 0 var(--gold); }
+  .roll-row { display: grid; grid-template-columns: 1fr 92px; gap: 10px; align-items: stretch; }
+  #roll {
+    border: 0;
+    border-radius: 16px;
+    background: radial-gradient(120px 80px at 30% 20%, #ffe7a8, var(--gold) 42%, #c48410);
+    color: #2a2108;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.03em;
+    cursor: pointer;
+    box-shadow: inset 0 -4px 0 rgba(90, 55, 0, 0.25), 0 8px 0 #8a6410;
+    min-height: 84px;
+  }
+  #roll:active { transform: translateY(2px); box-shadow: inset 0 -2px 0 rgba(90, 55, 0, 0.25), 0 4px 0 #8a6410; }
+  #roll:disabled { filter: grayscale(0.4); cursor: default; transform: none; }
+  #roll.shake { animation: shake 0.45s linear; }
+  @keyframes shake {
+    0%, 100% { transform: rotate(0); }
+    25% { transform: rotate(-2.5deg); }
+    75% { transform: rotate(2.5deg); }
+  }
+  .wheel-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  .wheel {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    background: conic-gradient(var(--gold) calc(var(--q) * 1turn), #234838 0);
+    box-shadow: inset 0 0 0 3px #10261c, 0 6px 0 #0c1c15;
+    position: relative;
+  }
+  .rotor, .hub { position: absolute; inset: 0; }
+  .needle {
+    position: absolute;
+    left: 50%;
+    top: 8px;
+    width: 4px;
+    height: 30px;
+    margin-left: -2px;
+    background: #fffdf8;
+    border-radius: 4px;
+    transform-origin: 50% 31px;
+  }
+  .hub {
+    inset: 28px;
+    background: var(--green);
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.2);
+  }
+  .wheel-wrap small { color: var(--muted); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .actions button, .tabs button, .legend button {
+    border: 1px solid var(--line);
+    background: #faf7f1;
+    border-radius: 12px;
+    padding: 8px 8px;
+    cursor: pointer;
+    color: var(--ink);
+    font-weight: 650;
+  }
+  .actions button.on, .tabs button.on { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+  .readout {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .readout div {
+    background: #faf7f1;
+    border-radius: 14px;
+    padding: 8px 8px 7px;
+    border: 1px solid var(--line);
+  }
+  .readout b {
+    display: block;
+    font-family: Georgia, serif;
+    font-size: 26px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .readout span { color: var(--ink-2); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .sliders { display: grid; gap: 8px; }
+  label.slider { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 12px; color: var(--ink-2); }
+  label.slider output { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+  input[type="range"] {
+    grid-column: 1 / -1;
+    width: 100%;
+    accent-color: var(--green-2);
+  }
+
+  .spark-card, .tip-card { padding: 12px 12px 8px; min-height: 280px; display: flex; flex-direction: column; }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 4px 6px; flex-wrap: wrap; }
+  .card-head h2 { margin: 0; font-size: 15px; letter-spacing: -0.02em; }
+  .card-head p, .fine { margin: 0; color: var(--muted); font-size: 11.5px; }
+  #spark, #tip { width: 100%; height: 230px; display: block; }
+  .tabs { display: flex; gap: 6px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 2px 6px; }
+  .legend button { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 999px; font-size: 12px; }
+  .legend i { width: 14px; height: 4px; border-radius: 4px; display: block; }
+  .legend button.on { border-color: var(--ink); background: #fff; }
+  .sidepill {
+    justify-self: end;
+    border-radius: 999px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 750;
+  }
+  .sidepill.white { background: #fff4d2; color: #7a5a08; }
+  .sidepill.blue { background: #e5f0ff; color: #1a4e93; }
+  .sidepill.gap { background: #f1efe8; color: var(--ink-2); }
+
+  .formula {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    padding: 12px 16px;
+  }
+  .formula .eq {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 4px; font-size: 13px; line-height: 1.15; }
+  .frac span:first-child { border-bottom: 1.5px solid var(--ink); padding: 0 4px 1px; }
+  .frac span:last-child { padding: 1px 4px 0; }
+  #eNow { font-family: Georgia, serif; font-size: 28px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #eNow small { display: block; font-family: "Segoe UI", sans-serif; font-size: 11px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+
+  .callouts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .call { padding: 12px 14px 14px; }
+  .call svg { width: 100%; height: 72px; display: block; }
+  .call h3 { margin: 6px 0 4px; font-size: 14px; }
+  .call p { margin: 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.35; }
+  #probe { grid-column: 1 / -1; white-space: pre-wrap; font-size: 12px; }
+
+  @media (max-width: 980px) {
+    .app { grid-template-columns: 1fr; }
+    h1 { font-size: 28px; }
+    .callouts { grid-template-columns: 1fr; }
+    .formula { flex-direction: column; align-items: flex-start; }
+    .phasebar { grid-template-columns: 1fr 1fr; }
+    #status { grid-column: 1 / -1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #roll.shake { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="eyebrow">ASU Math–Biology · Population genetics</div>
+      <h1>Handsome <span>Guy</span></h1>
+      <p class="tag">Strawberry field · Spring sex, then a Fall clone die.</p>
+    </div>
+    <div class="pills">
+      <div class="pill">White x · cloning type</div>
+      <div class="pill">Blue · wins the sexual step</div>
+      <div class="pill">Crown weight <b id="pillW">N·h</b></div>
+    </div>
+  </header>
+
+  <section class="board-wrap">
+    <div class="board-stage">
+      <canvas id="board" aria-label="Population of white and blue strawberry plants"></canvas>
+      <div id="stamp" class="stamp" hidden></div>
+    </div>
+    <div class="phasebar">
+      <span class="phase" id="phSpring">Spring · 2 parents</span>
+      <span class="phase" id="phFall">Fall · 1 parent</span>
+      <span id="status">Roll the cycle die.</span>
+      <span id="cycleLabel">cycle 0</span>
+    </div>
+  </section>
+
+  <aside class="controls">
+    <div class="presets" id="presets"></div>
+    <div class="roll-row">
+      <button id="roll" type="button">Roll 1 Cycle</button>
+      <div class="wheel-wrap">
+        <div class="wheel" id="wheel" title="Fall die. Gold wedge is q, the crown chance.">
+          <div class="rotor" id="rotor"><div class="needle" id="needle"></div></div>
+          <div class="hub"></div>
+        </div>
+        <small>fall die</small>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="auto" type="button">Auto Play</button>
+      <button id="fast" type="button">Fast</button>
+      <button id="reset" type="button">Reset</button>
+    </div>
+    <div class="readout">
+      <div><b id="xBig">0.50</b><span>white x</span></div>
+      <div><b id="eBig">—</b><span>E next</span></div>
+      <div><b id="wBig">0</b><span id="wLabel">white</span></div>
+    </div>
+    <div class="sliders">
+      <label class="slider">Population N <output id="nOut"></output>
+        <input id="n" type="range" min="20" max="500" step="1" />
+      </label>
+      <label class="slider">Handsome h <output id="hOut"></output>
+        <input id="h" type="range" min="1" max="30" step="1" />
+      </label>
+      <label class="slider">Crown chance q <output id="qOut"></output>
+        <input id="q" type="range" min="0" max="1" step="0.01" />
+      </label>
+      <label class="slider">Start white x₀ <output id="xOut"></output>
+        <input id="x0" type="range" min="0" max="1" step="0.01" />
+      </label>
+    </div>
+  </aside>
+
+  <section class="spark-card">
+    <div class="card-head">
+      <h2>White fraction x<sub>t</sub></h2>
+      <p id="sparkNote">0 and 1 stick.</p>
+    </div>
+    <canvas id="spark" aria-label="Trajectory of the white fraction"></canvas>
+  </section>
+
+  <section class="tip-card">
+    <div class="card-head">
+      <h2>Tipping point vs q</h2>
+      <span id="sideLive" class="sidepill gap">—</span>
+      <div class="tabs" id="nTabs"></div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <canvas id="tip" aria-label="Tipping point curves for h equals 1, 3, 10, and 30"></canvas>
+    <p class="fine" id="tipFine"></p>
+  </section>
+
+  <section class="formula">
+    <div class="eq">
+      E[X<sub>t+1</sub> | X<sub>t</sub> = x] = x<sup>2</sup> +
+      <span class="frac"><span>q (Nh − 1)</span><span>N + Nh − 1</span></span>
+      (1 − x<sup>2</sup>)
+    </div>
+    <div id="eNow"><small>this x</small>—</div>
+  </section>
+
+  <section class="callouts">
+    <article class="call">
+      <svg id="absSvg" viewBox="0 0 280 78" aria-hidden="true"></svg>
+      <h3>Absorbing states</h3>
+      <p>All Blue (0) or all White (1), and every later roll stays there.</p>
+    </article>
+    <article class="call">
+      <svg viewBox="0 0 280 78" aria-hidden="true">
+        <line x1="24" y1="62" x2="256" y2="62" stroke="#e3ddd0" stroke-width="2"/>
+        <line x1="24" y1="14" x2="24" y2="62" stroke="#e3ddd0" stroke-width="2"/>
+        <line x1="24" y1="38" x2="256" y2="38" stroke="#8a8478" stroke-dasharray="4 4"/>
+        <text x="230" y="32" font-size="11" fill="#8a8478">50%</text>
+        <path d="M24 18 C 80 18, 120 22, 150 38 S 210 62, 256 66" fill="none" stroke="#e2a11a" stroke-width="3"/>
+        <circle cx="150" cy="38" r="5" fill="#1a1714"/>
+      </svg>
+      <h3>Tipping point</h3>
+      <p>Above the curve White usually takes over; below it, Blue does.</p>
+    </article>
+    <article class="call">
+      <svg id="coalSvg" viewBox="0 0 280 78" aria-hidden="true"></svg>
+      <h3>Coalescence</h3>
+      <p id="coalText">A huge clone weight pulls many offspring onto one parent — a multi-way merger, not a pairwise Kingman merge.</p>
+    </article>
+  </section>
+  <pre id="probe" hidden></pre>
+</div>
+
+<script>
+const CURVES = {"tips":{"100":{"1":[0.9912,0.9911,0.9908,0.991,0.9905,0.9906,0.9903,0.9898,0.9896,0.989,0.9886,0.9877,0.9872,0.9865,0.9857,0.9849,0.9848,0.9839,0.9829,0.9819,0.9816,0.9788,0.9782,0.9749,0.9706,0.9653,0.9566,0.9365,0.8387,0.3873,0.1489,0.1165,0.1044,0.0961,0.0926,0.0891,0.0852],"3":[0.9908,0.9907,0.9891,0.9888,0.9874,0.9858,0.9841,0.9819,0.9805,0.9748,0.968,0.9588,0.938,0.9019,0.847,0.7246,0.5919,0.4369,0.3347,0.2642,0.2141,0.1719,0.1452,0.1342,0.1247,0.118,0.1098,0.1076,0.1041,0.1037,0.0986,0.0942,0.0942,0.091,0.0913,0.0872,0.086],"10":[0.9903,0.9881,0.9838,0.9817,0.9749,0.9645,0.9478,0.9116,0.8465,0.7456,0.6662,0.5552,0.4645,0.3769,0.3224,0.2919,0.2549,0.2303,0.1895,0.1711,0.1472,0.1397,0.1329,0.1293,0.1173,0.1145,0.1061,0.1076,0.1028,0.0998,0.0989,0.0963,0.0939,0.0909,0.0906,0.0882,0.0865],"30":[0.987,0.983,0.9792,0.9616,0.9408,0.9003,0.8267,0.7418,0.6462,0.5622,0.4913,0.3975,0.3712,0.3219,0.2799,0.2579,0.2208,0.1891,0.1806,0.1569,0.1463,0.1387,0.1259,0.1223,0.1154,0.1121,0.1116,0.1073,0.0997,0.1026,0.0981,0.0955,0.0931,0.091,0.0913,0.0894,0.0874]},"1000":{"1":[0.9991,0.9991,0.9991,0.9991,0.999,0.999,0.999,0.999,0.9989,0.9988,0.9988,0.9988,0.9987,0.9986,0.9986,0.9986,0.9984,0.9984,0.9983,0.9983,0.9981,0.998,0.9979,0.9977,0.9975,0.9974,0.9972,0.997,0.9967,0.996,null,null,null,null,null,0.0281,0.0276],"3":[0.9991,0.9991,0.999,0.9988,0.9988,0.9986,0.9985,0.9983,0.9981,0.9979,0.9974,0.9967,0.9956,0.9935,0.9857,0.9576,0.7892,0.4294,0.1981,0.1439,0.0946,0.057,0.0469,0.0416,0.039,0.0378,0.0359,0.0345,0.0334,0.0322,0.0318,0.0304,0.0295,0.0293,0.0288,0.0284,0.0272],"10":[0.999,0.9988,0.9986,0.9981,0.9976,0.9965,0.9933,0.9843,0.9615,0.8705,0.7043,0.5083,0.3619,0.2301,0.1837,0.1627,0.1329,0.1036,0.0818,0.0557,0.0482,0.0459,0.0428,0.0407,0.0381,0.0373,0.0352,0.0328,0.0337,0.0325,0.0314,0.0307,0.0295,0.0298,0.0283,0.0278,0.0272],"30":[0.9988,0.9984,0.9977,0.9954,0.9879,0.966,0.9056,0.7844,0.6239,0.4748,0.3824,0.289,0.1973,0.1802,0.1666,0.1394,0.1315,0.101,0.0702,0.0528,0.0485,0.0452,0.0421,0.0404,0.038,0.0363,0.0359,0.0351,0.0343,0.0325,0.0307,0.0309,0.0294,0.029,0.0284,0.0277,0.0277]},"10000":{"1":[0.9999,0.9999,0.9999,0.9999,0.9999,0.9999,0.9999,0.9999,0.9999,0.9999,0.9999,0.9999,0.9999,0.9999,0.9999,0.9999,0.9998,0.9998,0.9998,0.9998,0.9998,0.9998,0.9998,0.9998,0.9998,0.9997,0.9997,0.9997,0.9997,null,null,null,null,null,null,null,null],"3":[0.9999,0.9999,0.9999,0.9999,0.9999,0.9999,0.9999,0.9998,0.9998,0.9998,0.9997,0.9997,0.9996,0.9995,0.9991,0.9977,0.9818,0.5521,0.1191,0.0783,0.0422,0.0165,0.0139,0.013,0.0123,0.0113,0.0112,0.0107,0.0106,0.0101,0.01,0.0094,0.0097,0.0096,0.0089,0.0088,0.0085],"10":[0.9999,0.9999,0.9999,0.9998,0.9998,0.9997,0.9994,0.9985,0.9927,0.9559,0.7808,0.4754,0.2897,0.1302,0.0986,0.0908,0.0752,0.0654,0.0492,0.0178,0.0163,0.0151,0.0135,0.0126,0.0117,0.0119,0.0113,0.0106,0.0105,0.0102,0.0098,0.0096,0.0096,0.0093,0.009,0.0088,0.0085],"30":[0.9999,0.9998,0.9998,0.9995,0.9985,0.9935,0.9624,0.8449,0.6027,0.3591,0.2887,0.1565,0.1121,0.103,0.0929,0.0817,0.0698,0.058,0.0342,0.0177,0.0154,0.0141,0.0138,0.0123,0.0123,0.0115,0.0115,0.0111,0.0106,0.0102,0.01,0.0096,0.0094,0.0093,0.0088,0.009,0.0088]}},"qc":{"100":{"1":1.00728,"3":0.5009,"10":0.28918,"30":0.20187},"1000":{"1":1.00072,"3":0.50009,"10":0.28908,"30":0.20185},"10000":{"1":1.00007,"3":0.50001,"10":0.28907,"30":0.20185}}};
+const HS = [1, 3, 10, 30];
+const H_COLOR = { 1: "#2a78d6", 3: "#eb6834", 10: "#1baf7a", 30: "#eda100" };
+const PRESETS = [
+  { id: "rare", name: "Rare Niche / High h", blurb: "Seldom — one crown can flood the field.", N: 100, h: 30, q: 0.30, x0: 0.62, chartN: 100 },
+  { id: "freq", name: "Frequent Bursts / Low h", blurb: "Many small crowns. White climbs.", N: 100, h: 3, q: 0.80, x0: 0.40, chartN: 100 },
+  { id: "weak", name: "Weak Cloning / Blue Wins", blurb: "Spring squares White away.", N: 100, h: 1, q: 0.25, x0: 0.85, chartN: 100 }
+];
+
+const state = {
+  N: 100, h: 30, q: 0.40, x0: 0.50, chartN: 100,
+  pop: null, pos: null, history: [], cycle: 0,
+  phase: "idle", phaseT: 0, fast: false, auto: false, timer: 0, wSex: 0,
+  sex: null, next: null, handsome: false, hIdx: -1,
+  sexLinks: [], cloneLinks: [], burst: 0, maxFamily: 1,
+  spinFrom: 0, spinTo: 0, spin: 0,
+  absorbed: null, preset: null, reduce: false
+};
+
+const $ = (id) => document.getElementById(id);
+const board = $("board"), spark = $("spark"), tip = $("tip");
+
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function ease(u) { return u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; }
+function sexualDur() { return state.reduce ? 0 : state.fast ? 200 : 820; }
+function cloneDur() { return state.reduce ? 0 : state.fast ? 260 : 980; }
+function countWhite(arr) {
+  let w = 0;
+  for (let i = 0; i < arr.length; i++) if (arr[i]) w++;
+  return w;
+}
+function frac(arr) { return arr.length ? countWhite(arr) / arr.length : 0; }
+function qCritical(N, h) {
+  if (N * h <= 1) return Infinity;
+  return Math.log(2) / Math.log(1 + h - 1 / N);
+}
+function expectedNext(x, N, h, q) {
+  const x2 = x * x;
+  const c = (q * (N * h - 1)) / (N + N * h - 1);
+  return x2 + c * (1 - x2);
+}
+function layout(N) {
+  const pos = new Array(N);
+  const g = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < N; i++) {
+    const r = Math.sqrt((i + 0.5) / N);
+    const a = i * g;
+    pos[i] = [0.5 + r * 0.46 * Math.cos(a), 0.5 + r * 0.46 * Math.sin(a)];
+  }
+  return pos;
+}
+function buildPop(N, x) {
+  const pop = new Uint8Array(N);
+  const w = clamp(Math.round(x * N), 0, N);
+  for (let i = 0; i < w; i++) pop[i] = 1;
+  for (let i = N - 1; i > 0; i--) {
+    const j = (Math.random() * (i + 1)) | 0;
+    const t = pop[i]; pop[i] = pop[j]; pop[j] = t;
+  }
+  return pop;
+}
+function tipAt(N, h, q) {
+  const arr = CURVES.tips[String(N)][String(h)];
+  if (q <= 0.05) return arr[0];
+  if (q >= 0.95) return arr[36];
+  const t = (q - 0.05) / (0.9 / 36);
+  const i = Math.floor(t);
+  const f = t - i;
+  const a = arr[i], b = arr[Math.min(i + 1, 36)];
+  if (a == null || b == null) return null;
+  return a * (1 - f) + b * f;
+}
+function keyH(h) { return HS.indexOf(h) >= 0 ? h : null; }
+
+function sampleParent(N, h, hIdx) {
+  const weightH = N * h;
+  const total = N + N * h - 1;
+  const r = Math.random() * total;
+  if (r < weightH) return hIdx;
+  let k = (r - weightH) | 0;
+  if (k >= hIdx) k++;
+  if (k >= N) k = N - 1;
+  if (k < 0) k = 0;
+  return k;
+}
+
+function stepFrom(pop, N, h, q) {
+  const sex = new Uint8Array(N);
+  const pa = new Uint32Array(N);
+  const pb = new Uint32Array(N);
+  let wSex = 0;
+  for (let i = 0; i < N; i++) {
+    const a = (Math.random() * N) | 0;
+    const b = (Math.random() * N) | 0;
+    pa[i] = a; pb[i] = b;
+    const white = pop[a] && pop[b];
+    sex[i] = white ? 1 : 0;
+    wSex += sex[i];
+  }
+  const roll = Math.random();
+  const handsome = wSex > 0 && roll < q;
+  let hIdx = -1;
+  if (handsome) {
+    let k = (Math.random() * wSex) | 0;
+    for (let i = 0; i < N; i++) {
+      if (sex[i] && k-- === 0) { hIdx = i; break; }
+    }
+  }
+  const next = new Uint8Array(N);
+  const cp = new Uint32Array(N);
+  let burst = 0;
+  const tally = new Map();
+  for (let i = 0; i < N; i++) {
+    const p = handsome ? sampleParent(N, h, hIdx) : (Math.random() * N) | 0;
+    cp[i] = p;
+    next[i] = sex[p];
+    if (handsome && p === hIdx) burst++;
+    tally.set(p, (tally.get(p) || 0) + 1);
+  }
+  let maxFamily = 1;
+  tally.forEach((v) => { if (v > maxFamily) maxFamily = v; });
+  return { sex, next, pa, pb, handsome, hIdx, cp, burst, maxFamily, roll, wSex };
+}
+
+function pickSexLinks(pop, pa, pb, N) {
+  const ww = [], mix = [], rest = [];
+  for (let i = 0; i < N; i++) {
+    const aw = pop[pa[i]] ? 1 : 0, bw = pop[pb[i]] ? 1 : 0;
+    const rec = { i, a: pa[i], b: pb[i], both: aw && bw };
+    if (aw && bw) ww.push(rec);
+    else if (aw !== bw) mix.push(rec);
+    else rest.push(rec);
+  }
+  const out = [];
+  const take = (arr, n) => { while (arr.length && out.length < n) out.push(arr.splice((Math.random() * arr.length) | 0, 1)[0]); };
+  const cap = Math.min(N, N > 160 ? 10 : 14);
+  take(ww, Math.min(3, cap));
+  take(mix, Math.min(out.length + 3, cap));
+  take(rest, cap);
+  take(ww, cap);
+  return out;
+}
+function pickCloneLinks(cp, hIdx, handsome, N) {
+  const burst = [], other = [];
+  for (let i = 0; i < N; i++) {
+    if (handsome && cp[i] === hIdx) burst.push(i);
+    else other.push(i);
+  }
+  const out = [];
+  const cap = N > 160 ? 18 : 14;
+  const take = (arr, n) => {
+    const copy = arr.slice();
+    while (copy.length && out.length < n) {
+      const j = (Math.random() * copy.length) | 0;
+      out.push({ i: copy[j], p: cp[copy[j]] });
+      copy.splice(j, 1);
+    }
+  };
+  if (handsome) { take(burst, Math.min(burst.length, cap - 2)); take(other, Math.min(out.length + 3, cap)); }
+  else take(other, cap);
+  return out;
+}
+
+function resetPop() {
+  state.pop = buildPop(state.N, state.x0);
+  state.pos = layout(state.N);
+  state.history = [frac(state.pop)];
+  state.cycle = 0;
+  state.phase = "idle";
+  state.absorbed = null;
+  state.sex = null;
+  state.next = null;
+  state.handsome = false;
+  state.hIdx = -1;
+  state.sexLinks = [];
+  state.cloneLinks = [];
+  state.burst = 0;
+  state.maxFamily = 1;
+  updateStamp();
+  drawCoal(false);
+}
+
+function applyParams(p, asPreset) {
+  state.N = p.N; state.h = p.h; state.q = p.q; state.x0 = p.x0;
+  if (p.chartN) state.chartN = p.chartN;
+  state.preset = asPreset ? p.id : null;
+  $("n").value = state.N; $("h").value = state.h; $("q").value = state.q; $("x0").value = state.x0;
+  resetPop();
+  sync();
+}
+
+function queueNext() {
+  clearTimeout(state.timer);
+  if (!state.auto || state.absorbed) return;
+  const delay = state.fast ? 40 : 240;
+  state.timer = setTimeout(() => {
+    if (state.auto && state.phase === "idle" && !state.absorbed) roll();
+  }, delay);
+}
+function roll() {
+  if (state.phase !== "idle" || state.absorbed) return;
+  state.phase = "sexual";
+  state.phaseT = 0;
+  const res = stepFrom(state.pop, state.N, state.h, state.q);
+  state.sex = res.sex;
+  state.next = res.next;
+  state.handsome = res.handsome;
+  state.hIdx = res.hIdx;
+  state.burst = res.burst;
+  state.maxFamily = res.maxFamily;
+  state.wSex = res.wSex;
+  state.sexLinks = pickSexLinks(state.pop, res.pa, res.pb, state.N);
+  state.cloneLinks = pickCloneLinks(res.cp, res.hIdx, res.handsome, state.N);
+  const qDeg = state.q * 360;
+  const land = res.wSex === 0 ? Math.random() * 360
+    : res.handsome ? Math.random() * qDeg
+    : qDeg + Math.random() * Math.max(0.001, 360 - qDeg);
+  state.spinFrom = state.spin % 360;
+  state.spinTo = state.spinFrom + 360 * (state.fast ? 2 : 4) + ((land - state.spinFrom + 360) % 360);
+  $("status").textContent = "Spring · a child is White only if both parents are White.";
+  $("roll").classList.add("shake");
+  setTimeout(() => $("roll").classList.remove("shake"), 460);
+  if (state.reduce) finishPhaseSkip(res);
+}
+
+function finishPhaseSkip() {
+  commitCycle();
+}
+
+function commitCycle() {
+  state.pop = state.next;
+  const x = frac(state.pop);
+  state.history.push(x);
+  if (state.history.length > 240) state.history.splice(0, state.history.length - 240);
+  state.cycle += 1;
+  state.phase = "idle";
+  state.spin = state.spinTo;
+  if (x === 0) state.absorbed = "blue";
+  else if (x === 1) state.absorbed = "white";
+  else state.absorbed = null;
+  if (state.absorbed) state.auto = false;
+  const crown = state.handsome;
+  const share = crown ? state.burst : 0;
+  $("status").textContent = state.absorbed === "blue" ? "All Blue. The field stays Blue."
+    : state.absorbed === "white" ? "All White. The field stays White."
+    : state.wSex === 0 ? "No White left to crown."
+    : crown ? `Crown hit · ${share} offspring, one parent.`
+    : state.maxFamily <= 2 ? "No crown · mostly pairs, weight 1."
+    : `No crown · largest family ${state.maxFamily}.`;
+  updateStamp();
+  drawCoal(crown);
+  sync();
+  queueNext();
+}
+
+function updateStamp() {
+  const el = $("stamp");
+  if (!state.absorbed) { el.hidden = true; return; }
+  el.hidden = false;
+  el.className = "stamp " + state.absorbed;
+  el.innerHTML = state.absorbed === "blue"
+    ? "Blue fixed<small>absorbing · x = 0</small>"
+    : "White fixed<small>absorbing · x = 1</small>";
+}
+
+function drawCoal(burst) {
+  const svg = $("coalSvg");
+  const kids = [36, 78, 120, 162, 204, 246];
+  const parents = burst ? [70, 140, 210] : [56, 112, 168, 224];
+  const edges = burst
+    ? [[0, 1], [1, 1], [2, 1], [3, 1], [4, 0], [5, 2]]
+    : [[0, 0], [1, 0], [2, 1], [3, 2], [4, 2], [5, 3]];
+  let d = "";
+  edges.forEach(([k, p]) => {
+    const hot = burst && p === 1;
+    d += `<line x1="${kids[k]}" y1="62" x2="${parents[p]}" y2="24" stroke="${hot ? "#e2a11a" : "#2a78d6"}" stroke-width="${hot ? 2.4 : 1.4}"/>`;
+  });
+  kids.forEach((x) => { d += `<circle cx="${x}" cy="62" r="6" fill="#f7f2e7" stroke="#1a1714" stroke-width="1.4"/>`; });
+  parents.forEach((x, i) => {
+    const hot = burst && i === 1;
+    if (hot) d += `<circle cx="${x}" cy="24" r="11" fill="none" stroke="#e2a11a" stroke-width="2"/>`;
+    d += `<circle cx="${x}" cy="24" r="6.5" fill="${hot ? "#f7f2e7" : "#2a78d6"}" stroke="${hot ? "#1a1714" : "#2a78d6"}" stroke-width="1.4"/>`;
+  });
+  svg.innerHTML = d;
+}
+
+function drawAbs() {
+  const on0 = state.absorbed === "blue";
+  const on1 = state.absorbed === "white";
+  $("absSvg").innerHTML = `
+    <rect x="18" y="18" width="108" height="46" rx="12" fill="${on0 ? "#2a78d6" : "#f4f0e6"}" stroke="#2a78d6" stroke-width="2"/>
+    <rect x="154" y="18" width="108" height="46" rx="12" fill="${on1 ? "#fff4d2" : "#f4f0e6"}" stroke="#e2a11a" stroke-width="2"/>
+    <text x="72" y="46" text-anchor="middle" font-size="18" font-family="Georgia, serif" fill="${on0 ? "#fff" : "#2a78d6"}">0 Blue</text>
+    <text x="208" y="46" text-anchor="middle" font-size="18" font-family="Georgia, serif" fill="#8a6410">1 White</text>`;
+}
+
+function viewPack() {
+  if (state.phase === "idle" || !state.sex) return { arr: state.pop, mix: 1, base: null };
+  if (state.phase === "sexual") {
+    const u = ease(clamp((state.phaseT / Math.max(1, sexualDur()) - 0.42) / 0.45, 0, 1));
+    return { arr: state.sex, mix: u, base: state.pop };
+  }
+  const u = ease(clamp((state.phaseT / Math.max(1, cloneDur()) - 0.34) / 0.5, 0, 1));
+  return { arr: state.next, mix: u, base: state.sex };
+}
+
+function fitCanvas(c) {
+  const r = c.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(1, r.width), h = Math.max(1, r.height);
+  if (c.width !== Math.floor(w * dpr) || c.height !== Math.floor(h * dpr)) {
+    c.width = Math.floor(w * dpr);
+    c.height = Math.floor(h * dpr);
+  }
+  const ctx = c.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+
+function dotColor(v) {
+  const r = 246 * v + 42 * (1 - v);
+  const g = 241 * v + 120 * (1 - v);
+  const b = 230 * v + 214 * (1 - v);
+  return `rgb(${r | 0},${g | 0},${b | 0})`;
+}
+
+function drawBoard() {
+  const { ctx, w, h } = fitCanvas(board);
+  ctx.clearRect(0, 0, w, h);
+  const g = ctx.createRadialGradient(w * 0.5, h * 0.42, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.62);
+  g.addColorStop(0, "#1c4634");
+  g.addColorStop(1, "#0d2118");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = "rgba(226,161,26,0.35)";
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(10, 10, w - 20, h - 20);
+  if (!state.pos) return;
+  const m = Math.min(w, h);
+  const ox = (w - m) / 2, oy = (h - m) / 2 + 8;
+  const xy = (i) => [ox + state.pos[i][0] * m, oy + state.pos[i][1] * m];
+  const rad = clamp(m * 0.22 / Math.sqrt(state.N), 3.2, 16);
+  const pack = viewPack();
+  const showLinks = state.phase === "sexual" ? state.sexLinks : state.phase === "clone" ? state.cloneLinks : [];
+  const linkU = state.phase === "idle" ? 0 : (() => {
+    const dur = state.phase === "sexual" ? sexualDur() : cloneDur();
+    const u = state.phaseT / Math.max(1, dur);
+    if (u < 0.08 || u > 0.78) return 0;
+    return Math.sin(((u - 0.08) / 0.7) * Math.PI);
+  })();
+  if (linkU > 0.02 && state.phase === "sexual") {
+    state.sexLinks.forEach((L) => {
+      const [x, y] = xy(L.i), [x1, y1] = xy(L.a), [x2, y2] = xy(L.b);
+      ctx.strokeStyle = L.both ? `rgba(226,161,26,${0.75 * linkU})` : `rgba(158,196,255,${0.7 * linkU})`;
+      ctx.lineWidth = L.both ? 2 : 1.3;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo((x1 + x) / 2, (y1 + y) / 2 - 16, x, y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x2, y2); ctx.quadraticCurveTo((x2 + x) / 2, (y2 + y) / 2 + 12, x, y); ctx.stroke();
+    });
+  }
+  if (linkU > 0.02 && state.phase === "clone") {
+    state.cloneLinks.forEach((L) => {
+      const [x, y] = xy(L.i), [x1, y1] = xy(L.p);
+      const hot = state.handsome && L.p === state.hIdx;
+      ctx.strokeStyle = hot ? `rgba(255,213,106,${0.9 * linkU})` : `rgba(210,230,220,${0.45 * linkU})`;
+      ctx.lineWidth = hot ? 2.2 : 1.1;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x, y); ctx.stroke();
+    });
+  }
+  for (let i = 0; i < state.N; i++) {
+    const base = pack.base ? pack.base[i] : pack.arr[i];
+    const v = pack.base ? base * (1 - pack.mix) + pack.arr[i] * pack.mix : pack.arr[i];
+    const [x, y] = xy(i);
+    ctx.beginPath();
+    ctx.fillStyle = dotColor(v);
+    ctx.arc(x, y, rad, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = v > 0.55 ? "rgba(26,23,20,0.8)" : "rgba(10,40,80,0.45)";
+    ctx.stroke();
+  }
+  const showCrown = state.handsome && state.hIdx >= 0 && (state.phase === "clone" || (state.phase === "idle" && state.cycle > 0 && state.history.length > 1));
+  if (state.phase === "clone" && state.handsome && state.hIdx >= 0) {
+    const [x, y] = xy(state.hIdx);
+    const pulse = 0.55 + 0.45 * Math.sin(performance.now() / 140);
+    const halo = ctx.createRadialGradient(x, y, rad, x, y, rad * 4.2);
+    halo.addColorStop(0, `rgba(255,213,106,${0.55 * pulse})`);
+    halo.addColorStop(1, "rgba(255,213,106,0)");
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(x, y, rad * 4.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = `rgba(255, 214, 110, ${0.75 + 0.25 * pulse})`;
+    ctx.arc(x, y, rad + 5 + 2 * pulse, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = "#ffe7a8";
+    ctx.font = "700 12px Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("crown  N·h", x, y - rad - 12);
+  }
+  if (state.phase !== "idle") {
+    const label = state.phase === "sexual" ? "SPRING  ·  two parents" : (state.handsome ? "FALL  ·  crown" : "FALL  ·  miss");
+    ctx.fillStyle = "rgba(255,247,230,0.92)";
+    ctx.font = "700 13px Segoe UI, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(label, 22, 32);
+  }
+  void showLinks; void showCrown;
+}
+
+function drawSpark() {
+  const { ctx, w, h } = fitCanvas(spark);
+  ctx.clearRect(0, 0, w, h);
+  const L = 36, R = 12, T = 12, B = 22;
+  const iw = w - L - R, ih = h - T - B;
+  const hist = state.history.length ? state.history : [0];
+  const n = hist.length;
+  const X = (i) => L + (n === 1 ? iw * 0.5 : (i / (n - 1)) * iw);
+  const Y = (v) => T + (1 - v) * ih;
+  ctx.strokeStyle = "#e7e1d6";
+  ctx.lineWidth = 1;
+  [0, 0.5, 1].forEach((v) => {
+    ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(w - R, Y(v)); ctx.stroke();
+  });
+  const kh = keyH(state.h);
+  let tip = null;
+  if (kh) tip = tipAt(state.chartN, kh, state.q);
+  if (tip != null) {
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = H_COLOR[kh];
+    ctx.beginPath(); ctx.moveTo(L, Y(tip)); ctx.lineTo(w - R, Y(tip)); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.beginPath();
+  hist.forEach((v, i) => { if (i === 0) ctx.moveTo(X(i), Y(v)); else ctx.lineTo(X(i), Y(v)); });
+  ctx.strokeStyle = "#1a1714";
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+  const last = hist[hist.length - 1];
+  ctx.fillStyle = last > 0.5 ? "#f7f2e7" : "#2a78d6";
+  ctx.strokeStyle = "#1a1714";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(X(n - 1), Y(last), 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  if (state.phase === "idle" && !state.absorbed) {
+    const en = expectedNext(last, state.N, state.h, state.q);
+    const x2 = n === 1 ? L + iw * 0.72 : Math.min(w - R, X(n - 1) + iw / Math.max(8, n));
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = "#e2a11a";
+    ctx.beginPath(); ctx.moveTo(X(n - 1), Y(last)); ctx.lineTo(x2, Y(en)); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.fillStyle = "#8a8478";
+  ctx.font = "11px Segoe UI, sans-serif";
+  ctx.textAlign = "right";
+  ctx.fillText("1", L - 6, Y(1) + 4);
+  ctx.fillText("0", L - 6, Y(0) + 4);
+  ctx.textAlign = "left";
+  ctx.fillText("cycle", L, h - 6);
+  $("sparkNote").textContent = tip == null ? "Dashed line appears when h is 1, 3, 10, or 30." : `Dashed · 50% line at N=${state.chartN.toLocaleString()}, h=${kh}.`;
+}
+
+function drawTip() {
+  const { ctx, w, h } = fitCanvas(tip);
+  ctx.clearRect(0, 0, w, h);
+  const L = 38, R = 12, T = 16, B = 28;
+  const iw = Math.max(10, w - L - R), ih = Math.max(10, h - T - B);
+  const X = (q) => L + clamp(q, 0, 1) * iw;
+  const Y = (v) => T + (1 - clamp(v, 0, 1)) * ih;
+  ctx.strokeStyle = "#e7e1d6";
+  ctx.lineWidth = 1;
+  [0, 0.5, 1].forEach((v) => { ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(w - R, Y(v)); ctx.stroke(); });
+  const active = keyH(state.h);
+  const N = state.chartN;
+  function fillTo(arr, edge, color) {
+    ctx.fillStyle = color;
+    let seg = [];
+    const flush = () => {
+      if (seg.length < 2) { seg = []; return; }
+      ctx.beginPath();
+      ctx.moveTo(X(seg[0].q), Y(edge));
+      seg.forEach((p) => ctx.lineTo(X(p.q), Y(p.v)));
+      ctx.lineTo(X(seg[seg.length - 1].q), Y(edge));
+      ctx.closePath();
+      ctx.fill();
+      seg = [];
+    };
+    for (let i = 0; i < 37; i++) {
+      const v = arr[i];
+      if (v == null) flush();
+      else seg.push({ q: 0.05 + i * (0.9 / 36), v });
+    }
+    flush();
+  }
+  if (active) {
+    const arr = CURVES.tips[String(N)][String(active)];
+    fillTo(arr, 0, "rgba(42,120,214,0.10)");
+    fillTo(arr, 1, "rgba(226,161,26,0.14)");
+  }
+  HS.forEach((hv) => {
+    const arr = CURVES.tips[String(N)][String(hv)];
+    ctx.beginPath();
+    let pen = false;
+    ctx.strokeStyle = H_COLOR[hv];
+    ctx.lineWidth = hv === active ? 2.8 : 1.5;
+    ctx.globalAlpha = !active || hv === active ? 1 : 0.45;
+    for (let i = 0; i < 37; i++) {
+      const v = arr[i];
+      const q = 0.05 + i * (0.9 / 36);
+      if (v == null) { pen = false; continue; }
+      if (!pen) { ctx.moveTo(X(q), Y(v)); pen = true; }
+      else ctx.lineTo(X(q), Y(v));
+    }
+    ctx.stroke();
+    const qc = CURVES.qc[String(N)][String(hv)];
+    if (qc <= 1) {
+      ctx.fillStyle = H_COLOR[hv];
+      ctx.beginPath();
+      ctx.moveTo(X(qc), Y(1) - 2);
+      ctx.lineTo(X(qc) - 5, Y(1) - 11);
+      ctx.lineTo(X(qc) + 5, Y(1) - 11);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  });
+  ctx.strokeStyle = "rgba(26,23,20,0.35)";
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(X(state.q), T); ctx.lineTo(X(state.q), T + ih); ctx.stroke();
+  const xNow = state.history.length ? state.history[state.history.length - 1] : 0;
+  ctx.beginPath(); ctx.moveTo(L, Y(xNow)); ctx.lineTo(w - R, Y(xNow)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.fillStyle = xNow >= 0.5 ? "#f7f2e7" : "#2a78d6";
+  ctx.strokeStyle = "#1a1714";
+  ctx.lineWidth = 1.6;
+  ctx.arc(X(state.q), Y(xNow), 5.5, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#8a8478";
+  ctx.font = "11px Segoe UI, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("q", L + iw / 2, h - 8);
+  ctx.textAlign = "right";
+  ctx.fillText("x", L - 6, T + 4);
+  ctx.fillText("0", L - 6, Y(0) + 4);
+  let side = "gap";
+  let sideText = "off the h grid";
+  if (active) {
+    const tv = tipAt(N, active, state.q);
+    if (tv == null) { side = "gap"; sideText = "no 50% line"; }
+    else if (xNow >= tv) { side = "white"; sideText = "White side"; }
+    else { side = "blue"; sideText = "Blue side"; }
+  }
+  const pill = $("sideLive");
+  pill.className = "sidepill " + side;
+  pill.textContent = sideText;
+  const qcYou = qCritical(state.N, state.h);
+  const gapNote = active && CURVES.qc[String(N)][String(active)] > 1 ? " · h=1: q* > 1, rare Blue still grows" : "";
+  $("tipFine").textContent = `▼ q* where rare Blue starts losing. Curves from the N=${N.toLocaleString()} sweep.${gapNote} Your q* (${state.N}, h=${state.h}) = ${qcYou > 1 ? "> 1" : qcYou.toFixed(2)}.`;
+}
+
+function sync() {
+  const pack = viewPack();
+  const arr = state.phase === "idle" || !state.sex ? state.pop : (state.phase === "clone" && state.phaseT > cloneDur() * 0.62 ? state.next : state.phase === "sexual" && state.phaseT > sexualDur() * 0.7 ? state.sex : state.pop);
+  const x = frac(arr);
+  const w = countWhite(arr);
+  $("xBig").textContent = x.toFixed(2);
+  $("wBig").textContent = String(w);
+  $("wLabel").textContent = `of ${state.N}`;
+  const xCommitted = state.history.length ? state.history[state.history.length - 1] : x;
+  const en = expectedNext(xCommitted, state.N, state.h, state.q);
+  $("eBig").textContent = state.absorbed || state.phase !== "idle" ? "—" : en.toFixed(2);
+  $("eNow").innerHTML = `<small>this x → E next</small>${state.absorbed ? (xCommitted === 1 ? "1" : "0") : en.toFixed(2)}`;
+  $("nOut").textContent = String(state.N);
+  const weight = Math.round(state.N * state.h);
+  const total = Math.round(state.N + state.N * state.h - 1);
+  $("hOut").textContent = `${state.h} · weight ${weight.toLocaleString()}`;
+  $("qOut").textContent = Number(state.q).toFixed(2);
+  $("xOut").textContent = Number(state.x0).toFixed(2);
+  $("pillW").textContent = `${weight.toLocaleString()} / ${total.toLocaleString()}`;
+  document.documentElement.style.setProperty("--q", String(state.q));
+  $("cycleLabel").textContent = `cycle ${state.cycle}`;
+  $("roll").disabled = !!state.absorbed || state.phase !== "idle";
+  $("auto").classList.toggle("on", state.auto);
+  $("fast").classList.toggle("on", state.fast);
+  $("auto").textContent = state.auto ? "Pause" : "Auto Play";
+  document.querySelectorAll(".preset").forEach((b) => b.classList.toggle("on", b.dataset.id === state.preset));
+  document.querySelectorAll("#nTabs button").forEach((b) => b.classList.toggle("on", Number(b.dataset.n) === state.chartN));
+  document.querySelectorAll("#legend button").forEach((b) => b.classList.toggle("on", Number(b.dataset.h) === state.h));
+  $("phSpring").classList.toggle("on", state.phase === "sexual");
+  $("phFall").classList.toggle("on", state.phase === "clone");
+  drawAbs();
+  void pack;
+}
+
+function frame(now) {
+  if (state.phase === "sexual" || state.phase === "clone") {
+    const dur = state.phase === "sexual" ? sexualDur() : cloneDur();
+    state.phaseT += 16.7;
+    if (state.phase === "clone") {
+      const u = ease(clamp(state.phaseT / Math.max(1, dur), 0, 1));
+      state.spin = state.spinFrom + (state.spinTo - state.spinFrom) * u;
+      $("needle").style.transform = `rotate(${state.spin}deg)`;
+    }
+    if (state.phaseT >= dur) {
+      if (state.phase === "sexual") {
+        state.phase = "clone";
+        state.phaseT = 0;
+        $("status").textContent = state.wSex === 0 ? "No White left to crown."
+          : state.handsome ? "Crown lands on one White plant."
+          : "Die missed the gold wedge.";
+      } else commitCycle();
+    }
+  }
+  drawBoard();
+  drawSpark();
+  drawTip();
+  if (state.phase !== "idle") sync();
+  requestAnimationFrame(frame);
+  void now;
+}
+
+function buildChrome() {
+  const presets = $("presets");
+  PRESETS.forEach((p) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "preset";
+    b.dataset.id = p.id;
+    b.innerHTML = `<b>${p.name}</b><span>${p.blurb}</span>`;
+    b.addEventListener("click", () => {
+      if (state.phase !== "idle") return;
+      clearTimeout(state.timer);
+      state.auto = false;
+      applyParams(p, true);
+      roll();
+    });
+    presets.appendChild(b);
+  });
+  const tabs = $("nTabs");
+  [100, 1000, 10000].forEach((n) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.dataset.n = String(n);
+    b.textContent = n >= 1000 ? `${n / 1000}k` : String(n);
+    b.addEventListener("click", () => { state.chartN = n; sync(); });
+    tabs.appendChild(b);
+  });
+  const legend = $("legend");
+  HS.forEach((hv) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.dataset.h = String(hv);
+    b.innerHTML = `<i style="background:${H_COLOR[hv]}"></i>h = ${hv}`;
+    b.addEventListener("click", () => {
+      state.h = hv;
+      state.preset = null;
+      $("h").value = hv;
+      sync();
+    });
+    legend.appendChild(b);
+  });
+}
+
+function wire() {
+  $("roll").addEventListener("click", roll);
+  $("reset").addEventListener("click", () => {
+    clearTimeout(state.timer);
+    state.auto = false;
+    resetPop();
+    $("status").textContent = "Field reset.";
+    sync();
+  });
+  $("auto").addEventListener("click", () => {
+    if (state.absorbed) return;
+    state.auto = !state.auto;
+    if (!state.auto) clearTimeout(state.timer);
+    sync();
+    if (state.auto && state.phase === "idle") roll();
+  });
+  $("fast").addEventListener("click", () => { state.fast = !state.fast; sync(); });
+  $("n").addEventListener("input", (e) => {
+    clearTimeout(state.timer);
+    state.N = Number(e.target.value);
+    state.preset = null;
+    state.auto = false;
+    resetPop();
+    sync();
+  });
+  $("h").addEventListener("input", (e) => { state.h = Number(e.target.value); state.preset = null; sync(); });
+  $("q").addEventListener("input", (e) => { state.q = Number(e.target.value); state.preset = null; sync(); });
+  $("x0").addEventListener("input", (e) => {
+    clearTimeout(state.timer);
+    state.x0 = Number(e.target.value);
+    state.preset = null;
+    state.auto = false;
+    resetPop();
+    $("status").textContent = "Start fraction reset.";
+    sync();
+  });
+  window.addEventListener("keydown", (e) => {
+    if (e.code === "Space" && e.target.tagName !== "INPUT") {
+      e.preventDefault();
+      if (e.target.id !== "roll") roll();
+    }
+    if (e.key === "r" && e.target.tagName !== "INPUT") {
+      clearTimeout(state.timer);
+      state.auto = false;
+      resetPop();
+      $("status").textContent = "Field reset.";
+      sync();
+    }
+  });
+  window.addEventListener("resize", () => {});
+  if (window.ResizeObserver) new ResizeObserver(() => {}).observe(document.body);
+}
+
+function analyticMean(N, h, q, x) {
+  const pSex = x * x;
+  if (pSex <= 0) return 0;
+  if (pSex >= 1) {
+    const c = (N * h - 1) / (N + N * h - 1);
+    return (1 - q) * 1 + q * (1);
+  }
+  const pmf = new Float64Array(N + 1);
+  pmf[0] = Math.pow(1 - pSex, N);
+  const ratio = pSex / (1 - pSex);
+  for (let k = 0; k < N; k++) pmf[k + 1] = pmf[k] * (N - k) / (k + 1) * ratio;
+  const denom = N + N * h - 1;
+  let mean = 0;
+  for (let k = 0; k <= N; k++) {
+    const y = k / N;
+    const ey = k === 0 ? 0 : (1 - q) * y + q * (k + N * h - 1) / denom;
+    mean += pmf[k] * ey;
+  }
+  return mean;
+}
+
+function runSelfTest() {
+  const probe = $("probe");
+  probe.hidden = false;
+  const old = Math.random;
+  let seed = 7;
+  Math.random = () => {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+  const N = 80, h = 10, q = 0.45, x = 0.5;
+  const pop = buildPop(N, x);
+  let sum = 0;
+  const reps = 2500;
+  let burstShare = 0, burstN = 0;
+  for (let r = 0; r < reps; r++) {
+    const res = stepFrom(pop, N, h, q);
+    sum += frac(res.next);
+    if (res.handsome) { burstShare += res.burst / N; burstN++; }
+  }
+  const allW = new Uint8Array(N); allW.fill(1);
+  const allB = new Uint8Array(N);
+  let stayW = true, stayB = true;
+  let pw = allW, pb = allB;
+  for (let i = 0; i < 12; i++) {
+    pw = stepFrom(pw, N, h, q).next;
+    pb = stepFrom(pb, N, h, q).next;
+    if (frac(pw) !== 1) stayW = false;
+    if (frac(pb) !== 0) stayB = false;
+  }
+  Math.random = () => 0;
+  const forced = stepFrom(allW, 40, 30, 1);
+  Math.random = old;
+  const mean = sum / reps;
+  const theory = analyticMean(N, h, q, frac(pop));
+  const formula = expectedNext(frac(pop), N, h, q);
+  const weightShare = (40 * 30) / (40 + 40 * 30 - 1);
+  const report = {
+    mean: +mean.toFixed(4),
+    theory: +theory.toFixed(4),
+    absErr: +Math.abs(mean - theory).toFixed(4),
+    formula: +formula.toFixed(4),
+    stayWhite: stayW,
+    stayBlue: stayB,
+    burstDraws: burstN,
+    meanBurstShare: burstN ? +((burstShare / burstN).toFixed(3)) : null,
+    forcedHandsome: forced.handsome,
+    forcedShare: +(forced.burst / 40).toFixed(3),
+    weightShare: +weightShare.toFixed(3),
+    curves: CURVES.tips["100"]["30"][10]
+  };
+  probe.textContent = JSON.stringify(report);
+  window.__report = report;
+}
+
+state.reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+buildChrome();
+wire();
+applyParams({ N: state.N, h: state.h, q: state.q, x0: state.x0, chartN: 100 }, false);
+$("status").textContent = "Roll the cycle die.";
+drawCoal(false);
+if (location.hash === "#test") runSelfTest();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
